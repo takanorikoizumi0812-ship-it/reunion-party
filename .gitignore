@@ -1,0 +1,14 @@
+# 実名名簿・ID対応表・印刷控え・マージ出力（絶対に公開リポジトリへ上げない）
+dist/
+dist-sample/
+dist-merge/
+*.private.csv
+checkin_*.json
+checkin_*.csv
+test_export_*.txt
+
+# 既存スプレッドシートURLを含む仕様書はローカル管理
+同窓会_幹事用オフライン受付_仕様書.md
+
+# OS / エディタ
+.DS_Store

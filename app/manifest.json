@@ -1,0 +1,19 @@
+{
+  "name": "第74期 20歳の集い 幹事受付",
+  "short_name": "74期受付",
+  "description": "幹事用オフライン・テザリング両対応の受付PWA",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#1e3a8a",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

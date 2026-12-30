@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="74期受付" />
+  <title>第74期 20歳の集い｜幹事受付</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- ============ 起動前・準備画面 ============ -->
+    <section id="setup-view" class="setup-view">
+      <header class="setup-header">
+        <div class="brand-badge">74</div>
+        <div>
+          <h1>第74期 20歳の集い｜幹事受付</h1>
+          <p class="subtitle">2027年1月3日（日） ホテルアソシア静岡 4階 カトレア前</p>
+        </div>
+      </header>
+
+      <div class="setup-grid">
+        <!-- システム準備状態 -->
+        <article class="card">
+          <h2>1. 端末の準備チェック</h2>
+          <ul class="status-list">
+            <li>
+              <span class="status-label">端末内保存（IndexedDB）</span>
+              <span id="check-storage" class="pill pill-pending">確認中…</span>
+            </li>
+            <li>
+              <span class="status-label">オフライン起動キャッシュ（SW）</span>
+              <span id="check-sw" class="pill pill-pending">確認中…</span>
+            </li>
+            <li>
+              <span class="status-label">読み込み済み名簿</span>
+              <span id="check-roster" class="pill pill-warn">未読込</span>
+            </li>
+            <li>
+              <span class="status-label">同期サーバー（Supabase）</span>
+              <span id="check-sync-setup" class="pill pill-muted">未設定</span>
+            </li>
+          </ul>
+          <p id="storage-detail" class="hint"></p>
+
+          <div class="divider"></div>
+
+          <h3>名簿の読み込み</h3>
+          <div class="button-row">
+            <label class="btn btn-secondary file-btn">
+              確定名簿JSONを読み込む
+              <input id="input-roster-file" type="file" accept=".json,application/json" hidden />
+            </label>
+            <button id="btn-load-dummy" type="button" class="btn btn-outline">
+              架空名簿120件で試す
+            </button>
+          </div>
+          <p id="roster-summary" class="hint"></p>
+        </article>
+
+        <!-- 端末設定 -->
+        <article class="card">
+          <h2>2. 端末・担当の設定</h2>
+          <div class="field">
+            <label>端末プリセット</label>
+            <div class="preset-grid">
+              <button type="button" class="preset-btn" data-preset="pc_ab">
+                <strong>PC：A・B組</strong>
+                <span>57件（通常列1）</span>
+              </button>
+              <button type="button" class="preset-btn" data-preset="ipad_cd">
+                <strong>iPad：C・D組</strong>
+                <span>63件（通常列2）</span>
+              </button>
+              <button type="button" class="preset-btn" data-preset="standalone_all">
+                <strong>単独オフライン</strong>
+                <span>全4クラス（退避機）</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="input-device-id">端末ID</label>
+              <input id="input-device-id" type="text" placeholder="例: PC-AB" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="input-operator">担当者名</label>
+              <input id="input-operator" type="text" list="operator-suggestions" placeholder="例: 小泉 / 乾" autocomplete="off" />
+              <datalist id="operator-suggestions">
+                <option value="小泉"></option>
+                <option value="乾"></option>
+                <option value="柳井"></option>
+              </datalist>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>担当クラス</label>
+            <div class="class-checks">
+              <label><input type="checkbox" class="assigned-cb" value="A組" /> A組</label>
+              <label><input type="checkbox" class="assigned-cb" value="B組" /> B組</label>
+              <label><input type="checkbox" class="assigned-cb" value="C組" /> C組</label>
+              <label><input type="checkbox" class="assigned-cb" value="D組" /> D組</label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="select-initial-mode">起動モード</label>
+            <select id="select-initial-mode">
+              <option value="online">オンライン同期（テザリング＋Supabase）</option>
+              <option value="offline">完全オフライン単独（通信なし・全4クラス）</option>
+              <option value="readonly">閲覧専用（書き込み停止）</option>
+            </select>
+          </div>
+        </article>
+
+        <!-- Supabase 設定 -->
+        <article class="card">
+          <h2>3. Supabase 同期設定（任意）</h2>
+          <p class="hint">
+            テザリングで2台同期する場合のみ入力します。氏名や連絡先は送信せず、受付IDと操作ログのみ同期します。完全オフライン単独で試す場合は空欄のままでOKです。
+          </p>
+          <div class="field">
+            <label for="input-sb-url">Project URL</label>
+            <input id="input-sb-url" type="url" placeholder="https://xxxx.supabase.co" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="input-sb-key">anon / publishable key</label>
+            <input id="input-sb-key" type="password" placeholder="eyJhbGci..." autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="input-sb-secret">イベント専用パスコード（x-event-secret）</label>
+            <input id="input-sb-secret" type="password" placeholder="schema.sql で設定した値" autocomplete="off" />
+          </div>
+          <div class="button-row">
+            <button id="btn-test-sb" type="button" class="btn btn-secondary">接続テスト</button>
+            <span id="sb-test-result" class="hint inline-result"></span>
+          </div>
+        </article>
+
+        <!-- 17:00 点検 -->
+        <article class="card">
+          <h2>4. 17:00 会場点検チェック（目安）</h2>
+          <ul class="checklist">
+            <li><label><input type="checkbox" class="inspect-cb" /> 電源またはモバイルバッテリー接続済み</label></li>
+            <li><label><input type="checkbox" class="inspect-cb" /> 画面の自動ロックを「しない／なし」に変更</label></li>
+            <li><label><input type="checkbox" class="inspect-cb" /> 端末の時刻（日本時間）が正しい</label></li>
+            <li><label><input type="checkbox" class="inspect-cb" /> 紙の控えと名簿版が一致している</label></li>
+            <li><label><input type="checkbox" class="inspect-cb" /> テスト書き出し・機内モード再起動を確認済み</label></li>
+          </ul>
+          <p class="hint">※ 受付を開始したあとも右上の「管理・点検」からいつでも設定確認・控え保存ができます。</p>
+        </article>
+      </div>
+
+      <footer class="setup-footer">
+        <p id="start-blocker" class="blocker-text"></p>
+        <div class="button-row">
+          <button id="btn-test-export-setup" type="button" class="btn btn-outline">テスト書き出し</button>
+          <button id="btn-start-reception" type="button" class="btn btn-primary btn-lg" disabled>
+            受付を開始する
+          </button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ============ 本番受付画面 ============ -->
+    <section id="reception-view" class="reception-view hidden">
+      <header class="topbar">
+        <div class="topbar-main">
+          <div class="mode-group">
+            <span id="mode-badge" class="mode-badge">オンライン同期</span>
+            <span id="sync-indicator" class="sync-indicator">
+              <span class="dot"></span>
+              <span id="sync-text">待機中</span>
+            </span>
+            <span id="meta-badge" class="meta-badge"></span>
+          </div>
+
+          <div class="topbar-actions">
+            <button id="btn-quick-backup" type="button" class="btn btn-sm btn-secondary">控え保存</button>
+            <button id="btn-open-mode" type="button" class="btn btn-sm btn-outline">モード切替</button>
+            <button id="btn-open-admin" type="button" class="btn btn-sm btn-outline">管理・点検</button>
+          </div>
+        </div>
+
+        <div class="stats-bar">
+          <div class="stat-item">
+            <span class="stat-label" id="stat-assigned-label">担当 受付済</span>
+            <span class="stat-value"><strong id="stat-assigned-done">0</strong> / <span id="stat-assigned-total">0</span></span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">事前要確認 残</span>
+            <span class="stat-value stat-warn"><strong id="stat-precheck-rem">0</strong> 件</span>
+          </div>
+          <div class="stat-item" id="stat-all-wrap">
+            <span class="stat-label">全4クラス 合計</span>
+            <span class="stat-value"><strong id="stat-all-done">0</strong> / <span id="stat-all-total">0</span></span>
+          </div>
+          <div class="stat-item hidden" id="stat-conflict-wrap">
+            <span class="stat-label">要確認(競合)</span>
+            <span class="stat-value stat-danger"><strong id="stat-conflict-count">0</strong> 件</span>
+          </div>
+        </div>
+
+        <div id="offline-banner" class="alert-banner alert-warn hidden">
+          <span id="offline-banner-text">
+            通信が不安定です（テザリング断の可能性）。続く場合は事前指定の1台を「完全オフライン単独モード」へ切り替えてください。
+          </span>
+          <button id="btn-banner-switch" type="button" class="btn btn-sm btn-warning">切替画面を開く</button>
+        </div>
+
+        <div id="sim-fail-banner" class="alert-banner alert-danger hidden">
+          <span>テスト中：端末保存の失敗をシミュレートしています（受付ボタンは必ずエラーになります）。</span>
+          <button id="btn-banner-sim-off" type="button" class="btn btn-sm btn-secondary">解除</button>
+        </div>
+
+        <div id="error-banner" class="alert-banner alert-danger hidden">
+          <span id="error-banner-text"></span>
+          <button id="btn-dismiss-error" type="button" class="btn btn-sm btn-secondary">閉じる</button>
+        </div>
+      </header>
+
+      <nav class="controls-bar" aria-label="検索・クラス切替">
+        <div id="class-tabs" class="class-tabs" role="tablist"></div>
+
+        <div class="search-row">
+          <div class="search-box">
+            <input
+              id="search-input"
+              type="search"
+              placeholder="名前・ふりがな検索（空白・かな種差は無視 / キー: / ）"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+            />
+            <button id="btn-clear-search" type="button" class="btn-clear" aria-label="検索をクリア">×</button>
+          </div>
+          <span id="filtered-count" class="filtered-count">0 件</span>
+        </div>
+
+        <div id="gojuon-strip" class="gojuon-strip" aria-label="五十音索引"></div>
+      </nav>
+
+      <main class="list-container">
+        <div id="roster-list" class="roster-list"></div>
+        <div id="empty-state" class="empty-state hidden">
+          <p>該当する方が見つかりませんでした。</p>
+          <p class="hint">
+            10秒程度で見つからない場合は後続の列を止めず、横へご案内して<strong>「要確認シート（紙）」</strong>で対応してください。
+            別列の可能性がある場合は「全組」タブまたは手元の全クラス五十音索引（紙）で確認できます。
+          </p>
+          <button id="btn-empty-reset" type="button" class="btn btn-outline">絞り込みを解除</button>
+        </div>
+      </main>
+    </section>
+
+    <!-- ============ Undo トースト ============ -->
+    <div id="undo-toast" class="undo-toast hidden" role="status" aria-live="polite">
+      <div class="undo-body">
+        <strong id="undo-text"></strong>
+        <span id="undo-timer" class="undo-timer"></span>
+      </div>
+      <button id="btn-undo" type="button" class="btn btn-undo">取り消す</button>
+    </div>
+
+    <!-- ============ 確認ダイアログ ============ -->
+    <div id="confirm-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-backdrop" data-close-modal="confirm-modal"></div>
+      <div class="modal-card">
+        <h2 id="confirm-title">確認</h2>
+        <div id="confirm-body" class="modal-body"></div>
+        <div class="modal-footer">
+          <button id="btn-confirm-cancel" type="button" class="btn btn-outline">やめる</button>
+          <button id="btn-confirm-ok" type="button" class="btn btn-primary">確定する</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ モード切替モーダル ============ -->
+    <div id="mode-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-backdrop" data-close-modal="mode-modal"></div>
+      <div class="modal-card">
+        <h2>動作モードの切替</h2>
+        <p class="hint">
+          テザリング断・通信障害時は、事前指定した1台だけを「完全オフライン単独」に切り替え、もう1台は「閲覧専用（書込停止）」にしてください。切替時刻は操作ログに自動記録されます。
+        </p>
+        <div class="mode-options">
+          <button id="btn-mode-offline" type="button" class="mode-option">
+            <strong>完全オフライン単独モードへ切替（全4クラス）</strong>
+            <span>直前までの受付済み状態を保持したまま、この端末だけで全4クラスを記録します。</span>
+          </button>
+          <button id="btn-mode-readonly" type="button" class="mode-option">
+            <strong>閲覧専用（書き込み停止）へ切替</strong>
+            <span>受付・取消ボタンをすべて無効化します。退避時のもう一方の端末や案内補助用。</span>
+          </button>
+          <button id="btn-mode-online" type="button" class="mode-option">
+            <strong>オンライン同期モードへ戻す（事前テスト向け）</strong>
+            <span>Supabase同期を再開します。※本番で単独オフラインへ退避した後は原則戻さないでください。</span>
+          </button>
+        </div>
+        <label class="confirm-check">
+          <input id="cb-mode-confirm" type="checkbox" />
+          <span>もう1台の端末の書き込み状態を確認しました</span>
+        </label>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="mode-modal">閉じる</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 管理・点検・書き出しモーダル ============ -->
+    <div id="admin-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-backdrop" data-close-modal="admin-modal"></div>
+      <div class="modal-card modal-wide">
+        <div class="modal-header-row">
+          <h2>管理・控え出力・点検</h2>
+          <button type="button" class="btn btn-sm btn-outline" data-close-modal="admin-modal">閉じる</button>
+        </div>
+
+        <div class="admin-section">
+          <h3>操作記録の書き出し（控え保存）</h3>
+          <div class="button-row">
+            <button id="btn-export-json" type="button" class="btn btn-primary">操作記録をJSON保存</button>
+            <button id="btn-export-csv" type="button" class="btn btn-secondary">操作記録をCSV保存</button>
+            <button id="btn-export-test" type="button" class="btn btn-outline">テスト書き出し</button>
+            <button id="btn-sync-now" type="button" class="btn btn-outline">今すぐ同期</button>
+          </div>
+          <p id="export-status" class="hint"></p>
+        </div>
+
+        <div class="admin-section">
+          <h3>直近の操作ログ（最新30件）</h3>
+          <div class="log-table-wrap">
+            <table class="log-table">
+              <thead>
+                <tr>
+                  <th>時刻</th>
+                  <th>番号</th>
+                  <th>端末</th>
+                  <th>操作</th>
+                  <th>ID</th>
+                  <th>モード</th>
+                  <th>同期</th>
+                  <th>担当</th>
+                </tr>
+              </thead>
+              <tbody id="admin-log-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="admin-section">
+          <h3>受入試験・設定</h3>
+          <div class="button-row">
+            <label class="toggle-label">
+              <input id="cb-sim-write-fail" type="checkbox" />
+              <span>テスト用：端末保存の失敗をシミュレート</span>
+            </label>
+            <button id="btn-reset-local-events" type="button" class="btn btn-outline">テスト受付ログのみリセット</button>
+            <button id="btn-back-to-setup" type="button" class="btn btn-outline">準備画面へ戻る</button>
+          </div>
+        </div>
+
+        <div class="admin-section danger-zone">
+          <h3>終了後のデータ削除（照合・バックアップ完了後のみ）</h3>
+          <p class="hint">
+            IndexedDB・キャッシュ・端末内設定を削除します。実行前に必ず操作記録を保存し、台帳反映まで完了させてください。削除後はPCのダウンロードフォルダ／iPadのFilesアプリ・ゴミ箱のファイルも手動で削除してください。
+          </p>
+          <div class="button-row">
+            <input id="input-wipe-confirm" type="text" placeholder="確認のため「削除」と入力" class="wipe-input" />
+            <button id="btn-wipe-all" type="button" class="btn btn-danger" disabled>端末データを完全削除</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
